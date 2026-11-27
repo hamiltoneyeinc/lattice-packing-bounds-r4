@@ -304,9 +304,21 @@ def main() -> int:
     ap.add_argument("--write-report", type=pathlib.Path, default=None, help="Optional JSON output report path")
     args = ap.parse_args()
 
-    cake_bin = args.cake_lpr or shutil.which("cake_lpr")
+    cake_bin = shutil.which(args.cake_lpr) if args.cake_lpr else shutil.which("cake_lpr")
+    if args.cake_lpr and not cake_bin:
+        print(
+            f"ERROR: --cake-lpr binary not found or not executable: {args.cake_lpr!r}. "
+            "Install cake_lpr (https://github.com/tanyongkiam/cake_lpr) and pass its executable path.",
+            file=sys.stderr,
+        )
+        return 2
     if args.require_cake_lpr and not cake_bin:
-        raise RuntimeError("--require-cake-lpr set, but cake_lpr binary was not found")
+        print(
+            "ERROR: --require-cake-lpr set, but cake_lpr binary was not found on PATH. "
+            "Install cake_lpr (https://github.com/tanyongkiam/cake_lpr) or pass --cake-lpr /path/to/cake_lpr.",
+            file=sys.stderr,
+        )
+        return 2
 
     summary = json.loads((PROOFS / "r4_sharp_summary.json").read_text(encoding="utf-8"))
     shrunk_by_d = {r["ds"][0]: r for r in summary["shrunk"] if r["lat"] == "H" and r["verified"]}
@@ -514,7 +526,17 @@ def main() -> int:
     if args.write_report is not None:
         args.write_report.parent.mkdir(parents=True, exist_ok=True)
         args.write_report.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(f"\nR4_STANDALONE_ALL_PASSED (8/8 CNF matches, live cake_lpr={len(cake_replay)}/8, 11 bounds > GKT+KV2018 + T(2,3) re-proof)")
+    if len(cake_replay) == len(ordered_proofs):
+        print(
+            f"\nR4_STANDALONE_ALL_PASSED (8/8 CNF matches, live cake_lpr=8/8 s VERIFIED UNSAT, "
+            "11 bounds > GKT+KV2018 + T(2,3) re-proof)"
+        )
+    else:
+        print(
+            "\nR4_PYTHON_CHECKS_PASSED_CONDITIONAL_ON_LRAT_REPLAY "
+            "(8/8 CNF matches + exact rational bounds + 6/6 negative tests passed; "
+            "live cake_lpr=0/8 — run with --require-cake-lpr to machine-check the 8 .blrat proofs)"
+        )
     return 0
 
 

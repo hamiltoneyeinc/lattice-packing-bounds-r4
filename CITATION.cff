@@ -1,14 +1,20 @@
 cff-version: 1.2.0
+type: software
 message: "If you use these machine-checked LRAT certificates or common-ball verifier, please cite this release."
 title: "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices"
 authors:
   - family-names: Hamilton
     given-names: Christopher
     email: christopherhamiltonresearch@gmail.com
+    affiliation: "Independent Researcher"
 date-released: 2026-11-27
-version: "1.0.0"
+version: "1.0.1"
+doi: "10.5281/zenodo.24596374"
+repository-code: "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4"
+url: "https://doi.org/10.5281/zenodo.24596374"
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
+abstract: "Eight cake_lpr-verified binary LRAT refutations and exact rational single-common-ball verifier certifying 11 improved (d,n)-packing chromatic lower bounds on the hexagonal and triangular lattices plus an independent T(2,3)>=15 re-proof."
 keywords:
   - packing chromatic number
   - hexagonal lattice

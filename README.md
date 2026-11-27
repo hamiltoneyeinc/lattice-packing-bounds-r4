@@ -1,5 +1,7 @@
 # Machine-Checked $(d, n)$-Packing Chromatic Lower Bounds on the Hexagonal and Triangular Lattices (`lattice-packing-bounds-r4`)
 
+[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24596374-blue.svg)](https://doi.org/10.5281/zenodo.24596374)
+
 Eight compact binary LRAT SAT refutations verified by the formally verified checker `cake_lpr` (`8/8` `s VERIFIED UNSAT` in `0.06 s` total), paired with a finite **single common-ball** double-counting argument in exact rational arithmetic, certifying:
 - **Eleven lower bounds** on the infinite hexagonal lattice $\mathcal{H}$ and triangular lattice $\mathcal{T}$ that strictly exceed the corresponding entries in **both** Gastineau, Kheddouci & Togni (2015, *Ars Math. Contemp.*, Tables 1 & 3) and Korže & Vesel (2018, *Discrete Applied Mathematics*, Tables 2 & 3).
 - **One independent common-ball LRAT re-proof** of $\chi_\rho^{(2,3)}(\mathcal{T}) \ge 15$ (previously established in [`triangular-grid-packing-certs` `v1.0.0`](https://github.com/hamiltoneyeinc/triangular-grid-packing-certs), Zenodo `10.5281/zenodo.24570796`).
@@ -30,18 +32,24 @@ Restrict every color class $X_i$ to the **same** closed ball $B_L$ ($Y_i = X_i \
 | $\mathcal{T}$ | $(2,3)$ | 14–? | 14 | $\ge 15$ | $0.998884$ | 25,208 | $B_{25236}$ | Common-ball re-proof of `v1.0.0` |
 | $\mathcal{H}$ | $(3,3)$ | 9–13 | 9 | $\ge 10$ | $0.997619$ | 12,131 | $B_{12159}$ | Consistency check only (superseded by Shao $\mathcal{H}(3,3)=11$) |
 
-## Standalone Verification (~1 second)
+## Standalone Verification (Python `3.10+`, ~1 second)
 
 ```bash
+# On macOS use: shasum -a 256 -c SHA256SUMS
 sha256sum -c SHA256SUMS
+
+# Full machine-checked replay (requires cake_lpr: https://github.com/tanyongkiam/cake_lpr)
+python3 verify_r4_all.py --require-cake-lpr
+# Or specify an explicit binary path:
 python3 verify_r4_all.py --cake-lpr /path/to/cake_lpr --require-cake-lpr
 ```
 
-Without `--cake-lpr`, `verify_r4_all.py` verifies exact byte-for-byte CNF regeneration, hexagonal automorphism double-counting, triangular tile diameters, all exact rational common-ball inequalities at $L_0$ and $L_0-1$, GKT baseline thresholds, and 6 non-tautological negative tests. With `--cake-lpr`, it additionally replays all `8/8` binary LRAT proofs through `cake_lpr` (`s VERIFIED UNSAT`) and verifies that a truncated `.blrat` proof is rejected.
+Without `cake_lpr`, running `python3 verify_r4_all.py` verifies exact byte-for-byte CNF regeneration, hexagonal automorphism double-counting, triangular tile diameters, all exact rational common-ball inequalities at $L_0$ and $L_0-1$, GKT baseline thresholds, and 6 non-tautological negative tests — and explicitly reports the bounds as **conditional on LRAT proof replay** until `--require-cake-lpr` runs all `8/8` binary LRAT proofs through `cake_lpr` (`s VERIFIED UNSAT`) plus truncated-proof rejection.
 
-## Paper, Licenses & Contact
+## Paper, Archive, Licenses & Contact
 - Companion manuscript: `paper/main.pdf`.
-- Row-by-row prior-art table: `prior_art_comparison.csv`.
+- Permanent Zenodo archive: [`10.5281/zenodo.24596374`](https://doi.org/10.5281/zenodo.24596374).
+- Row-by-row prior-art table (reconciled against both GKT 2015 Tables 1 & 3 and Korže–Vesel 2018 Tables 2 & 3): `prior_art_comparison.csv`.
 - Code (`verify_r4_all.py`): **MIT License** (`LICENSE`).
 - Proofs (`proofs/*`), data (`prior_art_comparison.csv`), and manuscript (`paper/main.pdf`): **CC-BY-4.0** (`LICENSE-DATA`).
 - Contact: Christopher Hamilton (`christopherhamiltonresearch@gmail.com`).
