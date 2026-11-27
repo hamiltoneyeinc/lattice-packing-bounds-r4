@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these machine-checked LRAT certificates or common-ball verifier, please cite this release."
+title: "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices"
+authors:
+  - family-names: Hamilton
+    given-names: Christopher
+    email: christopherhamiltonresearch@gmail.com
+date-released: 2026-11-27
+version: "1.0.0"
+license: MIT
+license-url: "https://opensource.org/licenses/MIT"
+keywords:
+  - packing chromatic number
+  - hexagonal lattice
+  - triangular lattice
+  - LRAT
+  - cake_lpr
+  - SAT solving

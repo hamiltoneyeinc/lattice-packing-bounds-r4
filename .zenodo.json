@@ -1,0 +1,19 @@
+{
+  "title": "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices",
+  "upload_type": "dataset",
+  "description": "Eight cake_lpr-verified binary LRAT SAT refutations and exact rational common-ball verifier certifying eleven (d,n)-packing chromatic lower bounds exceeding Gastineau-Kheddouci-Togni (2015) and Korze-Vesel (2018) on the hexagonal and triangular lattices, plus an independent common-ball re-proof of T(2,3)>=15.",
+  "creators": [
+    {
+      "name": "Hamilton, Christopher",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "packing coloring",
+    "hexagonal lattice",
+    "triangular lattice",
+    "cake_lpr",
+    "LRAT proofs"
+  ]
+}
