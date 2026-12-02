@@ -1,6 +1,6 @@
 # Machine-Checked $(d, n)$-Packing Chromatic Lower Bounds on the Hexagonal and Triangular Lattices (`lattice-packing-bounds-r4`)
 
-[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24596374-blue.svg)](https://doi.org/10.5281/zenodo.24596374)
+[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24596373-blue.svg)](https://doi.org/10.5281/zenodo.24596373)
 
 Eight compact binary LRAT SAT refutations verified by the formally verified checker `cake_lpr` (`8/8` `s VERIFIED UNSAT` in `0.06 s` total), paired with a finite **single common-ball** double-counting argument in exact rational arithmetic, certifying:
 - **Eleven lower bounds** on the infinite hexagonal lattice $\mathcal{H}$ and triangular lattice $\mathcal{T}$ that strictly exceed the corresponding entries in **both** Gastineau, Kheddouci & Togni (2015, *Ars Math. Contemp.*, Tables 1 & 3) and Korže & Vesel (2018, *Discrete Applied Mathematics*, Tables 2 & 3).
@@ -11,7 +11,7 @@ Eight compact binary LRAT SAT refutations verified by the formally verified chec
 
 Restrict every color class $X_i$ to the **same** closed ball $B_L$ ($Y_i = X_i \cap B_L$), with outer ambient ball $S = B_{L+M}$ and inner center ball $C = B_{L-M}$.
 - On $\mathcal{H}$, even $2r$-packings have disjoint $r$-balls in $S$, and odd $(2r+1)$-packings assign weight $1$ on $B_r(x)$ and weight $\#\{\text{neighbors in } B_r(x)\}/3$ on the $(r+1)$-shell (total weight $A_{\mathcal{H}}(i)$ per center, $\le 1$ per vertex in $S$). Each `cake_lpr`-verified greedy-pruned patch $P_i$ ($i \in \{4,6,8,10,12\}$, $|P_i| \in \{18,24,32,42,47\}$) forces at least $|C|/|P_i|$ uncovered vertices in $S$, yielding $A_{\mathcal{H}}(i)|Y_i| \le |S| - |C|/|P_i|$.
-- On $\mathcal{T}$, every diameter-$i$ tile $T_i$ ($|T_i| = A_{\mathcal{T}}(i)$) hits at most one vertex of $Y_i$, and each `cake_lpr`-verified pairwise non-co-tiling obstruction on $B_R(0)$ ($(2,3)$ at $R=5$, $(2,4)$ at $R=6$, $(3,4)$ at $R=8$) forces at least one missed translate per patch centered in $C$, yielding $|Y_a| + |Y_b| \le (1/A_{\mathcal{T}}(a) + 1/A_{\mathcal{T}}(b))|S| - |C|/(\max(A_{\mathcal{T}}(a), A_{\mathcal{T}}(b))|B_R(0)|)$.
+- On $\mathcal{T}$, every diameter-$`i`$ tile $T_i$ ($`\lvert T_i \rvert = A_{\mathcal{T}}(i)`$) hits at most one vertex of $Y_i$, and each `cake_lpr`-verified pairwise non-co-tiling obstruction on $B_R(0)$ ($(2,3)$ at $R=5$, $(2,4)$ at $R=6$, $(3,4)$ at $R=8$) forces at least one missed translate per patch centered in $C$, yielding $|Y_a| + |Y_b| \le (1/A_{\mathcal{T}}(a) + 1/A_{\mathcal{T}}(b))|S| - |C|/(\max(A_{\mathcal{T}}(a), A_{\mathcal{T}}(b))|B_R(0)|)$.
 - Summing across colors $1 \dots k$ gives $|B_L| \le \mathrm{raw}\cdot |B_{L+M}| - \mathrm{pen}\cdot |B_{L-M}|$. Whenever the exact rational reverse inequality $\mathrm{raw}\cdot |B_{L+M}| - \mathrm{pen}\cdot |B_{L-M}| < |B_L|$ holds at $L = L_0$, no valid $k$-coloring exists (and in fact none exists on the finite ball $B_{L_0 + 2M}$).
 
 ## Certified Bounds Table (Reconciled Directly from `verify_r4_all.py`)
@@ -61,7 +61,7 @@ Without `cake_lpr`, running `python3 verify_r4_all.py` verifies exact byte-for-b
 
 ## Paper, Archive, Licenses & Contact
 - Companion manuscript: `paper/main.pdf`.
-- Permanent Zenodo archive: [`10.5281/zenodo.24596374`](https://doi.org/10.5281/zenodo.24596374).
+- Permanent Zenodo archive: [`10.5281/zenodo.24596373`](https://doi.org/10.5281/zenodo.24596373).
 - Row-by-row prior-art table (reconciled against both GKT 2015 Tables 1 & 3 and Korže–Vesel 2018 Tables 2 & 3): `prior_art_comparison.csv`.
 - Code (`verify_r4_all.py`): **MIT License** (`LICENSE`).
 - Proofs (`proofs/*`), data (`prior_art_comparison.csv`), and manuscript (`paper/main.pdf`): **CC-BY-4.0** (`LICENSE-DATA`).

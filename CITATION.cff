@@ -9,9 +9,9 @@ authors:
     affiliation: "Independent Researcher"
 date-released: 2026-11-30
 version: "1.1.0"
-doi: "10.5281/zenodo.24596374"
+doi: "10.5281/zenodo.24596373"
 repository-code: "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4"
-url: "https://doi.org/10.5281/zenodo.24596374"
+url: "https://doi.org/10.5281/zenodo.24596373"
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
 abstract: "Eight cake_lpr-verified binary LRAT refutations and exact rational single-common-ball verifier certifying 11 improved (d,n)-packing chromatic lower bounds on the hexagonal and triangular lattices plus an independent T(2,3)>=15 re-proof."
