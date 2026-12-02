@@ -1,8 +1,9 @@
 {
   "title": "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices",
   "upload_type": "software",
-  "version": "1.0.1",
-  "description": "Eight cake_lpr-verified binary LRAT SAT refutations and exact rational common-ball verifier certifying eleven (d,n)-packing chromatic lower bounds exceeding Gastineau-Kheddouci-Togni (2015) and Korze-Vesel (2018) on the hexagonal and triangular lattices, plus an independent common-ball re-proof of T(2,3)>=15. Code: MIT; proofs, CSV data, and manuscript: CC-BY-4.0.",
+  "version": "1.1.0",
+  "publication_date": "2026-11-30",
+  "description": "Standalone Lean 4 (v4.33.1, zero Mathlib, zero sorry, zero native_decide, standard axioms only; 76 audited theorems) kernel proofs of nine unconditional global lattice-packing lower bounds (H(3,2)>=16, H(3,3)>=10, H(4,3)>=21, H(4,4)>=16, H(4,5)>=14, H(4,6)>=13, H(5,3)>=41, H(5,4)>=26, and T(2,3)>=15 via kernel-checked RUP replays and finite coordinate-box counting), exact CNF geometry soundness for all 8 archived instances, and exact integer capacity inequalities for all 13 table rows (with H(4,2), T(2,2), T(3,5), T(3,6) retaining geometric-capacity premises and verified unconditionally via cake_lpr + verify_r4_all.py). Code/Lean: MIT; proofs, CSV data, and manuscript: CC-BY-4.0.",
   "creators": [
     {
       "name": "Hamilton, Christopher",
@@ -12,7 +13,7 @@
   "license": "mit",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4/tree/v1.0.1",
+      "identifier": "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4/tree/v1.1.0",
       "relation": "isSupplementTo",
       "scheme": "url"
     }

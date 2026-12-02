@@ -32,6 +32,19 @@ Restrict every color class $X_i$ to the **same** closed ball $B_L$ ($Y_i = X_i \
 | $\mathcal{T}$ | $(2,3)$ | 14–? | 14 | $\ge 15$ | $0.998884$ | 25,208 | $B_{25236}$ | Common-ball re-proof of `v1.0.0` |
 | $\mathcal{H}$ | $(3,3)$ | 9–13 | 9 | $\ge 10$ | $0.997619$ | 12,131 | $B_{12159}$ | Consistency check only (superseded by Shao $\mathcal{H}(3,3)=11$) |
 
+## Lean 4 Kernel Verification (`v1.1.0`, Zero Mathlib)
+
+The standalone pure Lean 4 (`v4.33.1`, `Init` + `Std` only — zero Mathlib, zero `sorry`, zero `native_decide`, standard axioms only; **76 audited theorems** recorded in [`lean/AXIOM_AUDIT.txt`](lean/AXIOM_AUDIT.txt)) package in [`lean/`](lean/) proves:
+- **Nine unconditional global lattice-packing lower bounds directly in Lean 4's kernel:** $\mathcal{H}(3,2) \ge 16$, $\mathcal{H}(3,3) \ge 10$, $\mathcal{H}(4,3) \ge 21$, $\mathcal{H}(4,4) \ge 16$, $\mathcal{H}(4,5) \ge 14$, $\mathcal{H}(4,6) \ge 13$, $\mathcal{H}(5,3) \ge 41$, $\mathcal{H}(5,4) \ge 26$, and $\mathcal{T}(2,3) \ge 15$ (using kernel-checked RUP replays of `H_4_MIN18`, `H_6_MIN24`, `H_8_MIN32`, and `T_2_3_R5` plus finite coordinate-box counting);
+- Exact CNF geometry soundness across all 8 archived SAT instances and exact integer capacity inequalities at $L_0$ and $L_0 - 1$ for all 13 table rows;
+- For the four larger bounds ($\mathcal{H}(4,2) \ge 70$, $\mathcal{T}(2,2) \ge 133$, $\mathcal{T}(3,5) \ge 21$, $\mathcal{T}(3,6) \ge 18$), Lean checks exact CNF geometry soundness and exact capacity inequalities while retaining the CNF UNSAT / finite geometric-capacity premises (closed independently by `cake_lpr` + `verify_r4_all.py`).
+
+```bash
+cd lean
+lake build
+lake env lean AxiomAudit.lean
+```
+
 ## Standalone Verification (Python `3.10+`, ~1 second)
 
 ```bash

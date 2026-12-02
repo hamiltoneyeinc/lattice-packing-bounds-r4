@@ -1,0 +1,6 @@
+name = "LatticePackingR4Certs"
+version = "1.1.0"
+defaultTargets = ["LatticePackingR4Certs"]
+
+[[lean_lib]]
+name = "LatticePackingR4Certs"
