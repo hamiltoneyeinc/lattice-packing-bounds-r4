@@ -3,11 +3,11 @@
 **Author:** Christopher Hamilton (Independent Researcher, ORCID [0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615))  
 **Contact:** `christopherhamiltonresearch@gmail.com`  
 **Zenodo DOI (`v1.2.0`):** [`10.5281/zenodo.25334762`](https://doi.org/10.5281/zenodo.25334762) (Concept DOI: [`10.5281/zenodo.24596373`](https://doi.org/10.5281/zenodo.24596373); previous `v1.1.0`: [`10.5281/zenodo.24755035`](https://doi.org/10.5281/zenodo.24755035))  
-**Preprint PDF (11 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `e8f2598ebba7ea65f5694e90d949c57f8750cd50a60b5e35f2180c85a6211045`; [LaTeX source](paper/main.tex), [bibliography](paper/references.bib), [figure script](paper/make_figures.py))
+**Preprint PDF (11 pages, v1.2.0):** [`paper/main.pdf`](paper/main.pdf) (SHA-256 `42e88985f17fd87891f3049e30ba404052390925c225a7ee1e31820f771ea477`; [LaTeX source](paper/main.tex), [bibliography](paper/references.bib), [figure script](paper/make_figures.py))
 
 ## Abstract
 
-In a (d,n)-packing coloring of a graph, two vertices of color i lie at distance greater than d + floor((i-1)/n). The least possible number of colors is the (d,n)-packing chromatic number. This paper raises eleven lower bounds for this number on the infinite hexagonal lattice H and the infinite triangular lattice T, compared with the tables of Gastineau, Kheddouci, and Togni (2015) and of Korže and Vesel (2018). The largest gains are chi_rho^(4,2)(H) >= 70, previously 61, and chi_rho^(2,2)(T) >= 133, previously 127. The other nine bounds improve by one color. Earlier bounds add the best possible density of each color class. Here, eight small SAT refutations show that certain classes must leave gaps, alone on H or in pairs on T. The formally verified checker cake_lpr accepts all eight LRAT proofs. A double count then collects the gaps of all classes inside one common ball, so every bound already holds on an explicit finite ball. A Lean 4 package proves seven of the eleven bounds without further premises. The other four, including 70 and 133, combine cake_lpr with a written counting argument and exact rational arithmetic. No upper bound is improved.
+In a (d,n)-packing coloring of a graph, two vertices of color i lie at distance greater than d + floor((i-1)/n). The least possible number of colors is the (d,n)-packing chromatic number. This paper raises eleven lower bounds for this number on the infinite hexagonal lattice H and the infinite triangular lattice T, compared with the tables of Gastineau, Kheddouci, and Togni (2015) and of Korže and Vesel (2018). The largest gains are chi_rho^(4,2)(H) >= 70, previously 61, and chi_rho^(2,2)(T) >= 133, previously 127. The other nine bounds improve by one color. Earlier bounds add upper bounds on the density of each color class. Here, eight small SAT refutations show that certain classes must leave gaps, alone on H or in pairs on T. The formally verified checker cake_lpr accepts all eight LRAT proofs. A double count then collects the gaps of all classes inside one common ball, so every bound already holds on an explicit finite ball. A Lean 4 package proves seven of the eleven bounds without further premises. The other four, including 70 and 133, combine cake_lpr with a written counting argument and exact rational arithmetic. No upper bound is improved.
 
 ## Certified Bounds Summary
 
@@ -49,8 +49,9 @@ sha256sum -c --strict SHA256SUMS
 python3 verify_r4_all.py --require-cake-lpr
 # Or without cake_lpr on PATH (skips live LRAT replay):
 python3 verify_r4_all.py
+# Figures (requires matplotlib with Liberation Sans and DejaVu Sans) and deterministic manuscript build:
 python3 paper/make_figures.py
-(cd paper && SOURCE_DATE_EPOCH=1797465600 pdflatex main && bibtex main && pdflatex main && pdflatex main)
+(cd paper && export SOURCE_DATE_EPOCH=1797465600 && pdflatex main && bibtex main && pdflatex main && pdflatex main)
 ```
 
 ## Release History
@@ -65,3 +66,16 @@ python3 paper/make_figures.py
 - **Code, verifier, figure script, and Lean 4 package:** MIT License ([LICENSE](LICENSE)).
 - **Formulas, binary LRAT proofs, comparison CSV, and manuscript (`paper/main.pdf`):** CC-BY-4.0 ([LICENSE-DATA](LICENSE-DATA)).
 - **Contact:** Christopher Hamilton (`christopherhamiltonresearch@gmail.com`).
+
+## Citation (BibTeX)
+
+```bibtex
+@software{hamilton2026latticer4,
+  author  = {Hamilton, Christopher},
+  title   = {Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices},
+  year    = {2026},
+  version = {1.2.0},
+  doi     = {10.5281/zenodo.25334762},
+  url     = {https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4}
+}
+```

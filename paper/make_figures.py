@@ -313,7 +313,7 @@ def fig1_bounds_and_densities(rows: list[dict], png: bool) -> None:
     ax.set_xticks([0, 3, 6, 9])
     ax.set_xlabel("Change in the lower bound (colors)")
     ax.set_yticks(positions, [row["name"] for row in rows])
-    ax.set_title("(a) Earlier bound to this paper")
+    ax.set_title("(a) GKT/KV bound to this paper")
     add_grid(ax, "x")
     fig.legend(handles=[Patch(facecolor=BLUE, edgecolor=BLACK, linewidth=0.6, label="New, H"),
                         Patch(facecolor=ORANGE, edgecolor=BLACK, linewidth=0.6, label="New, T"),
