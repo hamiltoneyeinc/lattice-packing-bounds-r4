@@ -1,0 +1,474 @@
+\documentclass[11pt,letterpaper]{article}
+% Build from paper/ with SOURCE_DATE_EPOCH=1797465600 (2026-12-17 00:00 UTC):
+%   pdflatex main && bibtex main && pdflatex main && pdflatex main
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=footnotesize,labelfont=bf,skip=6pt]{caption}
+\usepackage{fancyhdr}
+\usepackage[round,authoryear]{natbib}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{0071BC}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices},
+  pdfauthor={Christopher Hamilton},
+  pdfsubject={Version 1.2.0, DOI 10.5281/zenodo.25334762},
+  pdfkeywords={packing coloring, hexagonal lattice, triangular lattice, SAT, LRAT, Lean 4}
+}
+\ifdefined\pdftrailerid\pdftrailerid{lattice-packing-bounds-r4-v1.2.0}\fi
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\Hex}{\mathcal{H}}
+\newcommand{\Tri}{\mathcal{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\chiH}[1]{\chi_\rho^{(#1)}(\Hex)}
+\newcommand{\chiT}[1]{\chi_\rho^{(#1)}(\Tri)}
+\newcommand{\raw}{\mathrm{raw}}
+\newcommand{\pen}{\mathrm{pen}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Common-Ball Bounds for $(d,n)$-Packing Colorings}
+\fancyhead[R]{\small Hamilton (2026), v1.2.0}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+
+\title{Machine-Checked Common-Ball Lower Bounds for $(d,n)$-Packing Colorings of the Hexagonal and Triangular Lattices}
+
+\author{Christopher Hamilton\\
+\small Independent Researcher\\
+\small ORCID: \href{https://orcid.org/0009-0007-5367-8615}{0009-0007-5367-8615}\\
+\small \href{mailto:christopherhamiltonresearch@gmail.com}{christopherhamiltonresearch@gmail.com}}
+
+\date{December 17, 2026 (v1.2.0; first released November 27, 2026)\\[3pt]
+\small DOI: \href{https://doi.org/10.5281/zenodo.25334762}{10.5281/zenodo.25334762}}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+In a $(d,n)$-packing coloring of a graph, two vertices of color $i$ lie at distance greater than $d + \lfloor (i-1)/n \rfloor$. The least possible number of colors is the $(d,n)$-packing chromatic number. This paper raises eleven lower bounds for this number on the infinite hexagonal lattice $\Hex$ and the infinite triangular lattice $\Tri$, compared with the tables of Gastineau, Kheddouci, and Togni (2015) and of Kor\v{z}e and Vesel (2018). The largest gains are $\chiH{4,2} \ge 70$, previously 61, and $\chiT{2,2} \ge 133$, previously 127. The other nine bounds improve by one color. Earlier bounds add the best possible density of each color class. Here, eight small SAT refutations show that certain classes must leave gaps, alone on $\Hex$ or in pairs on $\Tri$. The formally verified checker \texttt{cake\_lpr} accepts all eight LRAT proofs. A double count then collects the gaps of all classes inside one common ball, so every bound already holds on an explicit finite ball. A Lean 4 package proves seven of the eleven bounds without further premises. The other four, including 70 and 133, combine \texttt{cake\_lpr} with a written counting argument and exact rational arithmetic. No upper bound is improved.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $d$ and $n$ be positive integers. A \emph{$(d,n)$-packing $k$-coloring} of a graph $G$ partitions $V(G)$ into classes $X_1, \dots, X_k$ such that any two distinct vertices of $X_i$ are at distance greater than
+\begin{equation}
+  s_i = d + \left\lfloor \frac{i-1}{n} \right\rfloor .
+  \label{eq:separation}
+\end{equation}
+Such a class is called an $s_i$-packing. The $(d,n)$-packing chromatic number $\chi_\rho^{(d,n)}(G)$ is the least $k$ for which a coloring exists. \citet{gkt2015} studied it on the infinite hexagonal lattice $\Hex$ and the infinite triangular lattice $\Tri$, and \citet{korze2018} later lowered many of the upper bounds.
+
+The lower bounds in both papers rest on the density of one class at a time. An $i$-packing can occupy at most a fixed fraction of the lattice, and $k$ colors are too few if these fractions sum to less than one. The weakness of this argument is that a single class may be unable to reach its density bound, or that two classes may be unable to reach theirs together. \citet[Section~3.3]{gkt2015} remark without proof that even-distance packings of $\Hex$ with distance at least 4 cannot tile the lattice without gaps. This paper turns such gaps into explicit bounds.
+
+\begin{theorem}
+\label{thm:main}
+The eleven bounds marked as new in Table~\ref{tab:bounds} hold. In particular, $\chiH{4,2} \ge 70$ and $\chiT{2,2} \ge 133$.
+\end{theorem}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\begin{tabular}{@{}llccccrl@{}}
+\toprule
+Lattice & $(d,n)$ & GKT 2015 table & GKT proposition & KV 2018 table & This paper & Gain & Proof in Lean \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{New bounds}} \\
+$\Hex$ & $(3,2)$ & 15--35 & 15 & 15--32 & $\ge 16$ & 1 & Complete \\
+$\Hex$ & $(4,2)$ & 61--? & 61 & 61--? & $\ge 70$ & 9 & Partial \\
+$\Hex$ & $(4,3)$ & 20--58 & 20 & 20--46 & $\ge 21$ & 1 & Complete \\
+$\Hex$ & $(4,4)$ & 15--27 & 15 & 15--25 & $\ge 16$ & 1 & Complete \\
+$\Hex$ & $(4,5)$ & 13--21 & 13 & 13--20 & $\ge 14$ & 1 & Complete \\
+$\Hex$ & $(4,6)$ & 12--18 & 12 & 12--17 & $\ge 13$ & 1 & Complete \\
+$\Hex$ & $(5,3)$ & 37--? & 40 & 40--? & $\ge 41$ & 1 & Complete \\
+$\Hex$ & $(5,4)$ & 25--? & 25 & 25--49 & $\ge 26$ & 1 & Complete \\
+\addlinespace
+$\Tri$ & $(2,2)$ & 127--? & 127 & 127--? & $\ge 133$ & 6 & Partial \\
+$\Tri$ & $(3,5)$ & 20--38 & 20 & 20--34 & $\ge 21$ & 1 & Partial \\
+$\Tri$ & $(3,6)$ & 17--26 & 17 & 17--24 & $\ge 18$ & 1 & Partial \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Not new}} \\
+$\Tri$ & $(2,3)$ & 14--? & 14 & 14--29 & $\ge 15$ & n/a & Complete \\
+$\Hex$ & $(3,3)$ & 9--13 & 9 & 11 (Shao) & $\ge 10$ & n/a & Complete \\
+\bottomrule
+\end{tabular}
+\caption{Eleven lower bounds exceed both earlier tables. GKT is \citet{gkt2015}, with Tables~1 and~3 and Propositions~2.6 and~2.10. KV is \citet{korze2018}, with Tables~2 and~3. Intervals give the published lower and upper bounds, and a question mark means that no upper bound is listed. The bound for $\Tri$ at $(2,3)$ was first proved in \citet{hamilton2026triangular}. The bound for $\Hex$ at $(3,3)$ is weaker than the exact value 11, which KV credits to Shao. Section~\ref{sec:lean} explains the last column.}
+\label{tab:bounds}
+\end{table}
+
+Two rows of Table~\ref{tab:bounds} are controls and are not counted as new. The bound $\chiT{2,3} \ge 15$ repeats a result of the companion release \citep{hamilton2026triangular}, and the bound $\chiH{3,3} \ge 10$ is superseded by the known value 11. Figure~\ref{fig:bounds} shows why the method succeeds. In each row the density sum for one color less than the new bound is at least one, so the earlier argument permits that many colors. After the gaps are subtracted, the sum falls below one.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_bounds_and_densities.pdf}
+\caption{Counting the gaps moves every density sum below one. (a)~Best earlier lower bound and bound of this paper. White bars mark the two rows that are not new. (b)~Sum of the density bounds for one color less than the bound of this paper, before (white) and after (filled) the gaps are subtracted. On $\Tri$ the margins are small: the sum for $(2,2)$ falls only to 0.999765.}
+\label{fig:bounds}
+\end{figure}
+
+\textbf{Scope.} The paper proves lower bounds only. It gives no new colorings and improves no upper bound. The comparison covers the tables of \citet{gkt2015} and \citet{korze2018} row by row, together with the survey of \citet{bresar2020survey}. The archive holds no row-by-row comparison with the tables of \citet{korze2019}, which matter for the question of priority but not for the validity of the bounds.
+
+\section{Density Bounds}
+\label{sec:density}
+
+The lattice $\Tri$ has vertex set $\Z^2$ with the metric
+\begin{equation}
+  d_{\Tri}(u,v) = \tfrac{1}{2}\bigl(|a| + |b| + |a+b|\bigr), \qquad (a,b) = u - v .
+  \label{eq:trimetric}
+\end{equation}
+The lattice $\Hex$ has vertex set $\Z^2 \times \{0,1\}$, where $(x,y,0)$ is adjacent to $(x,y,1)$, $(x-1,y,1)$, and $(x,y-1,1)$. Let $B_r$ be the closed ball of radius $r$ around the origin and $B_r(x)$ the ball around $x$. Then
+\begin{equation}
+  |B_r| = \tfrac{3}{2}r^2 + \tfrac{3}{2}r + 1 \ \text{ on } \Hex, \qquad
+  |B_r| = 3r^2 + 3r + 1 \ \text{ on } \Tri .
+  \label{eq:balls}
+\end{equation}
+
+\citet{gkt2015} show that an $i$-packing has density at most $1/A_{\Hex}(i)$ on $\Hex$ and $1/A_{\Tri}(i)$ on $\Tri$, where
+\begin{equation}
+A_{\Hex}(i) = \begin{cases}
+\frac{3}{2}k^2 + \frac{3}{2}k + 1 & i = 2k,\\
+6k^2 + 6k + 2 & i = 4k+1,\\
+6k^2 + 12k + 6 & i = 4k+3,
+\end{cases}
+\qquad
+A_{\Tri}(i) = \begin{cases}
+3k^2 + 3k + 1 & i = 2k,\\
+3k^2 + 6k + 3 & i = 2k+1.
+\end{cases}
+\label{eq:areas}
+\end{equation}
+Lemma~\ref{lem:single} states a finite form of these bounds. All classes are restricted to the same ball $B_L$, and the count takes place in a slightly larger ball.
+
+\begin{lemma}[Single class]
+\label{lem:single}
+Let $G \in \{\Hex, \Tri\}$, let $Y \subseteq B_L$ be an $i$-packing in $G$, and let $M \ge \lceil i/2 \rceil$. Then $A_G(i)\,|Y| \le |B_{L+M}|$.
+\end{lemma}
+
+\begin{proof}
+\emph{Case $\Hex$, $i = 2r$.} The balls $B_r(x)$ with $x \in Y$ are pairwise disjoint, lie in $B_{L+M}$, and have $A_{\Hex}(2r)$ vertices each.
+
+\emph{Case $\Hex$, $i = 2r+1$.} Each $x \in Y$ gives weight 1 to every vertex of $B_r(x)$. It gives each vertex $v$ at distance $r+1$ the weight $m/3$, where $m$ is the number of neighbors of $v$ in $B_r(x)$. The total weight given by $x$ is $A_{\Hex}(2r+1)$ \citep{gkt2015}. The balls $B_r(x)$ are disjoint, and a vertex at distance $r+1$ from $x$ lies in no other ball $B_r(x')$, because $x$ and $x'$ are at distance at least $2r+2$. A vertex has three neighbors, so it receives total weight at most 1. All weight lies in $B_{L+M}$.
+
+\emph{Case $\Tri$.} Let $T_i$ be the tile $B_{i/2}$ for even $i$, and the union of the balls of radius $(i-1)/2$ around $(0,0)$, $(1,-1)$, and $(0,-1)$ for odd $i$. The tile has $A_{\Tri}(i)$ vertices and diameter at most $i$, so each translate $z + T_i$ contains at most one vertex of $Y$. Each $x \in Y$ lies in exactly $A_{\Tri}(i)$ translates, and their centers $z$ lie in $B_{L+M}$.
+\end{proof}
+
+Summing Lemma~\ref{lem:single} over the $k$ classes and letting $L$ grow gives the bounds of \citet[Propositions~2.6 and~2.10]{gkt2015}: a coloring with $k$ colors requires $\sum_{i \le k} 1/A_G(s_i) \ge 1$.
+
+\section{Local Obstructions}
+\label{sec:obstructions}
+
+Equality in Lemma~\ref{lem:single} would require perfect tilings. A finite patch of the lattice is enough to rule them out. On $\Hex$ one class fails alone. On $\Tri$ a class with distance 2, 3, or 4 can tile perfectly, but two disjoint classes with different distances from this list cannot both do so. Figure~\ref{fig:obstructions} shows the smallest case of each kind.
+
+\begin{lemma}[Gap of one class]
+\label{lem:hex}
+Let $i = 2r$, and let $P \subset V(\Hex)$ be a finite set of vertices within distance $\varrho$ of the origin. Suppose that no $i$-packing $X$ of $\Hex$ has balls $B_r(x)$, $x \in X$, that cover all of $P$. Let $L > M \ge r$ and $2M \ge \varrho$. Then every $i$-packing $Y \subseteq B_L$ satisfies
+\begin{equation}
+  A_{\Hex}(i)\,|Y| \le |B_{L+M}| - \frac{|B_{L-M}|}{|P|} .
+  \label{eq:hexgap}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Translations and the involution $(x,y,p) \mapsto (-x,-y,1-p)$ generate a group $\Z^2 \rtimes \{\pm 1\}$ of automorphisms of $\Hex$. For each vertex $v$ it contains exactly one element $g_v$ that maps the origin to $v$. For $v \in B_{L-M}$ the copy $g_v(P)$ lies in $B_{L-M+\varrho} \subseteq B_{L+M}$. By assumption, it contains a vertex that no ball $B_r(x)$ with $x \in Y$ covers. For fixed $u$ and fixed $w \in P$ exactly one $v$ satisfies $g_v(w) = u$, so each vertex $u$ lies in exactly $|P|$ copies. At least $|B_{L-M}|/|P|$ vertices of $B_{L+M}$ are therefore uncovered, while the disjoint balls cover $A_{\Hex}(i)\,|Y|$ vertices.
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_obstructions.pdf}
+\caption{Small patches force the gaps, and their refutations are short. (a)~Patch for distance 4 on $\Hex$: the 18 vertices at distance 1 to 3 from the white vertex. The shaded ball of radius 2 around the white vertex covers nine of them, and no 4-packing covers all 18. (b)~The 91 centers $z \in B_5$ for the pair $(2,3)$ on $\Tri$, with one translate of $T_2$ (blue) and one of $T_3$ (orange). Two disjoint packings cannot hit all 182 translates. (c)~Size of the eight binary LRAT proofs. Labels give the lattice and the distances.}
+\label{fig:obstructions}
+\end{figure}
+
+\begin{lemma}[Gap of two classes]
+\label{lem:tri}
+Let $a < b$. Suppose that $\Tri$ has no $a$-packing $X_a$ and $b$-packing $X_b$ that are disjoint and such that, for every $z \in B_R$, the tile $z + T_a$ meets $X_a$ and the tile $z + T_b$ meets $X_b$. Let $L > M \ge \lceil b/2 \rceil$ and $2M \ge R$. Then all disjoint $a$-packings $Y_a \subseteq B_L$ and $b$-packings $Y_b \subseteq B_L$ satisfy
+\begin{equation}
+  |Y_a| + |Y_b| \le \left(\frac{1}{A_{\Tri}(a)} + \frac{1}{A_{\Tri}(b)}\right)|B_{L+M}|
+  - \frac{|B_{L-M}|}{\max(A_{\Tri}(a), A_{\Tri}(b))\,|B_R|} .
+  \label{eq:trigap}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $m_a$ be the number of centers $z \in B_{L+M}$ for which $z + T_a$ contains no vertex of $Y_a$, and define $m_b$ in the same way. The count in Lemma~\ref{lem:single} gives $A_{\Tri}(a)\,|Y_a| = |B_{L+M}| - m_a$ and $A_{\Tri}(b)\,|Y_b| = |B_{L+M}| - m_b$. For each $v \in B_{L-M}$ the ball $B_R(v)$ lies in $B_{L+M}$ and contains a center that is missed by $Y_a$ or by $Y_b$. Each missed center lies in $|B_R|$ such balls at most, so $m_a + m_b \ge |B_{L-M}|/|B_R|$. The claim follows after division by $A_{\Tri}(a)$ and $A_{\Tri}(b)$.
+\end{proof}
+
+\textbf{Encoding.} The hypotheses of Lemmas~\ref{lem:hex} and~\ref{lem:tri} are finite and become formulas in conjunctive normal form. For a patch $P$ on $\Hex$ there is one variable for each vertex within distance $r$ of $P$. One clause excludes each pair of variables at distance at most $i$, and one clause for each $u \in P$ requires a selected vertex in $B_r(u)$. For a pair on $\Tri$ each vertex has one variable per class. Clauses enforce both distances and disjointness, and each translate $z + T_a$ and $z + T_b$ gives one covering clause.
+
+\textbf{Refutations.} Table~\ref{tab:proofs} lists the eight unsatisfiable formulas. CaDiCaL \citep{biere2024cadical} solved them, and \texttt{cake\_lpr} \citep{tan2021cakelpr, tan2023} accepted all eight proofs in binary LRAT format \citep{cruz2017efficient} with the verdict \texttt{s VERIFIED UNSAT}. Together the formulas have 58,938 clauses and the proofs 407,792 bytes. The recorded solver time is 0.111 seconds in total. Earlier versions reported 0.06 seconds for all eight \texttt{cake\_lpr} runs, but the archive holds no timing record for them.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcrrrrrrrl@{}}
+\toprule
+Lattice & Distances & Patch & Radius & Variables & Clauses & Proof (bytes) & Solver (s) & Rows & Checked by \\
+\midrule
+$\Hex$ & 4 & 18 & 3 & 46 & 462 & 1,853 & 0.001 & 7 & \texttt{cake\_lpr}, Lean \\
+$\Hex$ & 6 & 24 & 4 & 76 & 1,486 & 4,470 & 0.002 & 7 & \texttt{cake\_lpr}, Lean \\
+$\Hex$ & 8 & 32 & 5 & 128 & 4,254 & 13,330 & 0.003 & 5 & \texttt{cake\_lpr}, Lean \\
+$\Hex$ & 10 & 42 & 6 & 190 & 9,559 & 35,787 & 0.005 & 5 & \texttt{cake\_lpr} \\
+$\Hex$ & 12 & 47 & 7 & 262 & 18,521 & 103,569 & 0.010 & 2 & \texttt{cake\_lpr} \\
+\addlinespace
+$\Tri$ & 2, 3 & 91 & 5 & 294 & 3,518 & 18,253 & 0.015 & 2 & \texttt{cake\_lpr}, Lean \\
+$\Tri$ & 2, 4 & 127 & 6 & 434 & 7,197 & 73,279 & 0.032 & 0 & \texttt{cake\_lpr} \\
+$\Tri$ & 3, 4 & 217 & 8 & 662 & 13,941 & 157,251 & 0.043 & 2 & \texttt{cake\_lpr} \\
+\bottomrule
+\end{tabular}
+\caption{Eight refutations supply the gaps, and seven of them enter the bounds. Patch is $|P|$ on $\Hex$ and the number of centers $|B_R|$ on $\Tri$. Rows counts the rows of Table~\ref{tab:bounds} that use the refutation. The pair $(2,4)$ is never the best choice.}
+\label{tab:proofs}
+\end{table}
+
+The patches on $\Hex$ come from full balls by greedy removal of vertices. For distance 4 the result is $B_3$ without its center (Figure~\ref{fig:obstructions}a). The radii are the smallest that worked for centered balls in the recorded search. That search covered 54 formulas in 3.81 seconds, of which 13 were unsatisfiable. With the next smaller ball every one of the eight cases is satisfiable. For the pairs $(3,5)$ and $(4,5)$ on $\Tri$ no obstruction appeared up to radius 9 and radius 10.
+
+\section{Common-Ball Counting}
+\label{sec:counting}
+
+Pairwise obstructions need care, because upper densities of different classes may be attained in different regions. On $\Tri$, place the perfect 2-packing $x + 3y \equiv 0 \pmod 7$ on one half-plane and the perfect 3-packing generated by $(2,2)$ and $(4,-2)$ on the opposite half-plane. Both classes keep their maximal upper densities $1/7$ and $1/12$, although no region contains both. A bound on a sum of separately maximized densities would therefore be false. The argument below avoids the problem because all classes are counted in one ball $B_L$.
+
+For a set of colors $1, \dots, k$ define
+\begin{equation}
+  \raw = \sum_{i=1}^{k} \frac{1}{A_G(s_i)} .
+  \label{eq:raw}
+\end{equation}
+On $\Hex$, let $\pen$ be the sum of $1/(A_{\Hex}(s_i)\,|P_{s_i}|)$ over all $i$ with $s_i \in \{4, 6, 8, 10, 12\}$, where $P_{s_i}$ is the patch in Table~\ref{tab:proofs}. On $\Tri$, choose disjoint pairs of colors with distances $(2,3)$, $(2,4)$, or $(3,4)$, and let $\pen$ be the sum of $1/(\max(A_{\Tri}(a), A_{\Tri}(b))\,|B_R|)$ over the pairs. One pair contributes $1/1092$, $1/2413$, or $1/4123$, respectively.
+
+\begin{theorem}[Common-ball criterion]
+\label{thm:common}
+Let $M \ge \lceil s_i/2 \rceil$ for all $i \le k$, and let $2M$ be at least the radius of every patch used in $\pen$. If some $L > M$ satisfies
+\begin{equation}
+  \raw \cdot |B_{L+M}| - \pen \cdot |B_{L-M}| < |B_L| ,
+  \label{eq:criterion}
+\end{equation}
+then $G$ has no $(d,n)$-packing $k$-coloring. The same holds for the subgraph induced by $B_{L+2M}$.
+\end{theorem}
+
+\begin{proof}
+Let $X_1, \dots, X_k$ be such a coloring and $Y_i = X_i \cap B_L$. Divide the inequality of Lemma~\ref{lem:single} or Lemma~\ref{lem:hex} by $A_G(s_i)$ for each single class, and use Lemma~\ref{lem:tri} for each chosen pair. The sets $Y_i$ partition $B_L$, so the sum of these inequalities is $|B_L| \le \raw \cdot |B_{L+M}| - \pen \cdot |B_{L-M}|$, a contradiction.
+
+For the finite statement, let $u, v \in B_L$ have distance at most $s_i \le 2M$ in $G$. Every vertex on a shortest path between them is within distance $M$ of $u$ or $v$, so the path lies in $B_{L+M}$. Two such vertices thus have the same distance in the induced subgraph as in $G$, and each $Y_i$ is still an $s_i$-packing of $G$. The argument already works on $B_{L+M}$, and Table~\ref{tab:counting} keeps the larger radius $L + 2M$ of earlier versions.
+\end{proof}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrcccrrrl@{}}
+\toprule
+Lattice & $(d,n)$ & $k$ & $\raw$ & $\pen$ & Net sum & $M$ & $L_0$ & Ball radius & Gaps used \\
+\midrule
+$\Hex$ & $(3,2)$ & 15 & 1.003674 & 0.018031 & 0.985643 & 14 & 1,999 & 2,027 & $4^2\,6^2\,8^2\,10^1$ \\
+$\Hex$ & $(4,2)$ & 69 & 1.017660 & 0.019213 & 0.998446 & 21 & 28,038 & 28,080 & $4^2\,6^2\,8^2\,10^2\,12^2$ \\
+$\Hex$ & $(4,3)$ & 20 & 1.016380 & 0.027305 & 0.989075 & 14 & 2,682 & 2,710 & $4^3\,6^3\,8^3\,10^2$ \\
+$\Hex$ & $(4,4)$ & 15 & 1.021241 & 0.030994 & 0.990246 & 14 & 3,027 & 3,055 & $4^4\,6^4$ \\
+$\Hex$ & $(4,5)$ & 13 & 1.015038 & 0.034357 & 0.980681 & 14 & 1,527 & 1,555 & $4^5\,6^3$ \\
+$\Hex$ & $(4,6)$ & 12 & 1.028571 & 0.033333 & 0.995238 & 14 & 6,251 & 6,279 & $4^6$ \\
+$\Hex$ & $(5,3)$ & 40 & 1.007101 & 0.012153 & 0.994947 & 14 & 5,655 & 5,683 & $6^3\,8^3\,10^3\,12^3$ \\
+$\Hex$ & $(5,4)$ & 25 & 1.002678 & 0.014875 & 0.987803 & 14 & 2,343 & 2,371 & $6^4\,8^4\,10^4$ \\
+\addlinespace
+$\Tri$ & $(2,2)$ & 132 & 1.001596 & 0.001832 & 0.999765 & 44 & 375,088 & 375,176 & $(2,3)^2$ \\
+$\Tri$ & $(3,5)$ & 20 & 1.000145 & 0.001213 & 0.998932 & 14 & 26,264 & 26,292 & $(3,4)^5$ \\
+$\Tri$ & $(3,6)$ & 17 & 1.000975 & 0.001455 & 0.999519 & 13 & 54,238 & 54,264 & $(3,4)^6$ \\
+\midrule
+$\Tri$ & $(2,3)$ & 14 & 1.001631 & 0.002747 & 0.998884 & 14 & 25,208 & 25,236 & $(2,3)^3$ \\
+$\Hex$ & $(3,3)$ & 9 & 1.014286 & 0.016667 & 0.997619 & 14 & 12,131 & 12,159 & $4^3$ \\
+\bottomrule
+\end{tabular}
+\caption{The criterion holds at $k$ colors in every row, so the bound is $k+1$. The net sum is $\raw - \pen$, rounded to six decimals. $L_0$ is the least $L > M$ that satisfies~\eqref{eq:criterion}, and the ball radius is $L_0 + 2M$. In the last column, an exponent counts the color classes or pairs of classes with the given distances.}
+\label{tab:counting}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Table~\ref{tab:proofs}, the hypotheses of Lemmas~\ref{lem:hex} and~\ref{lem:tri} hold for the listed patches. The margins $M$ in Table~\ref{tab:counting} satisfy the conditions of Theorem~\ref{thm:common}, and exact rational arithmetic confirms~\eqref{eq:criterion} at $L = L_0$ in each row.
+\end{proof}
+
+The right side of~\eqref{eq:criterion} minus the left side is a quadratic polynomial in $L$, and its leading coefficient is a positive multiple of $1 - \raw + \pen$. A net sum below one is thus all that the infinite lattice needs, and $L_0$ makes the bound finite. The verifier also confirms that~\eqref{eq:criterion} fails at $L_0 - 1$. The polynomial is convex and negative at $L = M$, so $L_0$ is the least valid radius above $M$.
+
+\textbf{Sharpness of the method.} With one more color the net sum is at least one in all 13 rows. These eight obstructions therefore give no better bound in any row. Only $(4,2)$ on $\Hex$ needs a patch beyond distance 8, and either the patch for distance 10 or the one for distance 12 suffices. Without both, its net sum is 1.000146.
+
+\textbf{Two earlier table entries.} Proposition~2.6 of \citet{gkt2015} is stronger than their Table~1 in two places. For $(2,2)$ on $\Hex$ the table prints 5 to 8, but the first five densities sum to $14/15 < 1$, so the proposition gives at least 6. This paper does not count that bound as new. For $(5,3)$ the table prints 37, while the proposition gives 40, the value also listed by \citet{korze2018}. The gain in Table~\ref{tab:bounds} is measured from 40.
+
+\section{Lean Verification}
+\label{sec:lean}
+
+The directory \path{lean/} holds a Lean~4.33.1 package \citep{demoura2021lean4} that imports only \texttt{Init} and \texttt{Std}. It contains no \texttt{sorry}, no \texttt{native\_decide}, and no added axiom. Table~\ref{tab:lean} groups its 76 audited theorems. Of these, 27 use no axiom, 10 use \texttt{propext} and \texttt{Quot.sound}, and 39 also use \texttt{Classical.choice}.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lP{76pt}rP{124pt}l@{}}
+\toprule
+Theorem or family & Source & Count & Content & Axioms \\
+\midrule
+\texttt{chi\_H\_3\_2\_ge\_16} & Counting:743 & 1 & $\chiH{3,2} \ge 16$ & P, C, Q \\
+\texttt{chi\_H\_3\_3\_ge\_10} & Counting:814 & 1 & $\chiH{3,3} \ge 10$ & P, C, Q \\
+\texttt{chi\_H\_4\_3\_ge\_21} & Counting:861 & 1 & $\chiH{4,3} \ge 21$ & P, C, Q \\
+\texttt{chi\_H\_4\_4\_ge\_16} & Counting:953 & 1 & $\chiH{4,4} \ge 16$ & P, C, Q \\
+\texttt{chi\_H\_4\_5\_ge\_14} & Counting:1028 & 1 & $\chiH{4,5} \ge 14$ & P, C, Q \\
+\texttt{chi\_H\_4\_6\_ge\_13} & Counting:1097 & 1 & $\chiH{4,6} \ge 13$ & P, C, Q \\
+\texttt{chi\_H\_5\_3\_ge\_41} & Counting:1159 & 1 & $\chiH{5,3} \ge 41$ & P, C, Q \\
+\texttt{chi\_H\_5\_4\_ge\_26} & Counting:1305 & 1 & $\chiH{5,4} \ge 26$ & P, C, Q \\
+\texttt{r4\_chi\_23\_tri\_ge\_15} & Counting:295 & 1 & $\chiT{2,3} \ge 15$ & P, C, Q \\
+\addlinespace
+\texttt{*\_cnf\_unsat} & One file per formula & 4 & Kernel refutations: $\Hex$ 4, 6, 8; $\Tri$ $(2,3)$ & P, C, Q \\
+\texttt{*\_cnf\_sound}, \texttt{*\_forces\_miss} & One file per formula & 16 & Each formula describes its patch, for all eight & P, C, Q \\
+\texttt{R4s\_T\_2\_3\_R5\_missed\_translate} & Geometry file:115 & 1 & A missed tile in every translated patch & P, C, Q \\
+\texttt{capacity\_*}, \texttt{*\_previous} & Table & 26 & Criterion true at $L_0$, false at $L_0-1$ & None \\
+\addlinespace
+\texttt{density\_lower\_bound\_of\_finite\_ball} & Density:63 & 1 & Finite count to lower bound, with premises & P, C, Q \\
+\texttt{sum\_colorCounts} & Density:27 & 1 & Classes partition a finite ball & P, C, Q \\
+Encoding and proof replay & Hitting, Rup, DirectCNF & 5 & Soundness of the formula and replay steps & Mixed \\
+Metrics and restriction & Lattice, GraphDistance & 13 & Distance formulas equal graph distance & Mixed \\
+\bottomrule
+\end{tabular}
+\caption{Nine lower bounds are complete Lean theorems, and the 76 audited theorems cover every formula and every inequality. Axioms are P (\texttt{propext}), Q (\texttt{Quot.sound}), and C (\texttt{Classical.choice}), as recorded in \texttt{lean/AXIOM\_AUDIT.txt}. Sources give file and line in \texttt{LatticePackingR4Certs}. A star stands for the name of a formula or row. Mixed marks families whose members use different axioms from this list.}
+\label{tab:lean}
+\end{table}
+
+\textbf{Complete bounds.} Nine bounds are proved for the infinite lattices without further premises, seven of them new. For example, \texttt{chi\_H\_5\_3\_ge\_41} states that no $(5,3)$-packing 40-coloring of $\Hex$ exists. These proofs use only the patches for distances 4, 6, and 8 and the pair $(2,3)$, whose refutations the kernel replays step by step. They do not count in the balls of Table~\ref{tab:counting}. They use coordinate boxes, of half-width 1,000,000 on $\Hex$ and 100,000 on $\Tri$, because the size of a box is easier to compute in the kernel.
+
+\textbf{Partial bounds.} For $(4,2)$ on $\Hex$ and for $(2,2)$, $(3,5)$, and $(3,6)$ on $\Tri$, Lean proves that the formulas describe the patches and that the integer inequality holds at $L_0$. The theorem \path{density_lower_bound_of_finite_ball} then takes two facts as premises: the size of the ball $B_{L_0}$ and the geometric capacity bound, which is the sum of the lemmas in Section~\ref{sec:obstructions}. Kernel replay of the refutations for distances 10 and 12 and for the pairs $(2,4)$ and $(3,4)$ reached a limit of 45 seconds. The gap theorems for these four formulas take unsatisfiability as a premise. The pair $(2,3)$ is replayed, so the bound $\chiT{2,2} \ge 133$ depends on no refutation outside Lean.
+
+\section{Trust Boundary}
+\label{sec:trust}
+
+Table~\ref{tab:trust} separates the links that Lean checks from those that rest on other programs or on the written proofs. A reader who accepts only Lean has the nine complete bounds. A reader who also accepts \texttt{cake\_lpr}, the Python verifier, and the proofs in Sections~\ref{sec:density} to~\ref{sec:counting} has all thirteen.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}P{132pt}P{206pt}P{88pt}@{}}
+\toprule
+Link & Evidence & In Lean \\
+\midrule
+Each formula encodes its patch & \texttt{verify\_r4\_all.py} rebuilds all eight files byte for byte & Yes, all eight \\
+\addlinespace
+Each formula is unsatisfiable & \texttt{cake\_lpr} on eight LRAT proofs & Four of eight \\
+\addlinespace
+Gaps reduce the capacity of a ball & Lemmas~\ref{lem:single} to~\ref{lem:tri}; a separate box count in Lean & Nine of 13 rows \\
+\addlinespace
+The criterion holds at $L_0$ and fails at $L_0 - 1$ & Exact fractions in Python, integers in Lean & Yes, all 13 rows \\
+\addlinespace
+The bounds exceed earlier tables & Table entries recorded in \texttt{prior\_art\_comparison.csv} & No \\
+\bottomrule
+\end{tabular}
+\caption{The formulas and the arithmetic are checked twice for every row, and the geometric count is checked in Lean for nine of 13 rows. No program checks the recorded literature values against the published tables.}
+\label{tab:trust}
+\end{table}
+
+\textbf{Negative tests.} The verifier also runs six tests that must fail or must stay satisfiable. It rejects a tile of excessive diameter, a formula with one flipped literal, and a patch with one vertex removed. It confirms that $(2,2)$ on $\Tri$ at 133 colors and $(4,2)$ on $\Hex$ at 70 colors are not excluded. Finally, the perfect 2-packing $2x + 3y + p \equiv 0 \pmod 4$ of $\Hex$ satisfies the corresponding formula, which shows that the encoding accepts true tilings. With \texttt{cake\_lpr} present, the verifier also checks that a truncated proof is rejected.
+
+\textbf{Limits.} The archive does not pin the versions of CaDiCaL and \texttt{cake\_lpr}. The solver does not need to be trusted, but a reader who repeats the proof check should build \texttt{cake\_lpr} from its published source. Without that program the verifier reports its result as conditional on the proof replay.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The commands below run from the repository root. They need Python 3.10 or later, \texttt{cake\_lpr} on the search path, and Lean 4.33.1. The figure script also needs matplotlib and the Liberation Sans and DejaVu Sans fonts.
+
+{\footnotesize
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+python3 verify_r4_all.py --require-cake-lpr
+(cd lean && lake build && lake env lean AxiomAudit.lean)
+python3 paper/make_figures.py
+export SOURCE_DATE_EPOCH=1797465600
+(cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main)
+\end{verbatim}
+}
+
+A full run of the verifier ends with the line \texttt{R4\_STANDALONE\_ALL\_PASSED}. The option \path{--cake-lpr} takes an explicit path to the checker. The figure script recomputes the numerical columns of Tables~\ref{tab:proofs} and~\ref{tab:counting}, compares them with the comparison table, the proof files, and the Lean source, and stops if one of them differs from this paper. The file \path{SHA256SUMS} lists digests for all formulas and proofs.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Packing colorings.} \citet{goddard2008} introduced packing colorings under the name broadcast colorings, with class $i$ an $i$-packing. This is the case $(d,n) = (1,1)$. \citet{finbow2010} proved that no finite number of colors suffices for $\Tri$ in that case. For the square grid, \citet{subercaseaux2023} determined the value 15 with a large SAT proof. \citet{bresar2020survey} survey the area.
+
+\textbf{Bounds for $(d,n)$.} \citet{gkt2015} proved the density bounds used here and gave the first tables for $\Hex$ and $\Tri$. \citet{korze2018} improved many upper bounds and reported the exact value 11 for $(3,3)$ on $\Hex$. \citet{korze2019} used heuristic search and obtained $14 \le \chiT{2,3} \le 24$. The companion release \citep{hamilton2026triangular} proved $15 \le \chiT{2,3} \le 21$. Its lower bound uses a formula with the same 294 variables and 3,518 clauses as the pair $(2,3)$ in Table~\ref{tab:proofs}, so the present proof of that bound is a second run of a closely related encoding and not an independent method.
+
+\textbf{Checked SAT proofs.} LRAT proofs allow a simple program to check a solver's verdict \citep{cruz2017efficient}. The checker \texttt{cake\_lpr} is itself verified down to machine code \citep{tan2021cakelpr, tan2023}. Such a check establishes a fact about a formula. The geometric meaning of the formula and the count over the infinite lattice need the further steps in Sections~\ref{sec:obstructions} to~\ref{sec:lean}.
+
+\section{Conclusion and Discussion}
+\label{sec:conclusion}
+
+Small gaps that every color class or pair of classes must leave are enough to raise eleven lower bounds, with the largest effect where many colors are used and the density sum grows slowly. At $(4,2)$ on $\Hex$ a penalty of 0.019 removes nine colors. At $(2,2)$ on $\Tri$ a penalty of 0.0018 removes six.
+
+Three limits remain. First, the distance to the known upper bounds is large. For $(4,3)$ on $\Hex$ the interval is now 21 to 46, and for $(4,2)$ on $\Hex$ and $(2,2)$ on $\Tri$ the compared tables list no upper bound. Second, the method is exhausted with these eight patches. Better bounds need patches with a higher gap density, gaps for odd distances on $\Hex$, or interactions among three or more classes. Third, four bounds lack a complete Lean proof. For $(2,2)$ on $\Tri$ only the geometric count is missing, since its single refutation is already checked in the kernel.
+
+\section*{Availability and Licenses}
+
+Version 1.2.0 is assigned Zenodo DOI \doi{10.5281/zenodo.25334762}. The concept DOI for all versions is \doi{10.5281/zenodo.24596373}. Source files are at \url{https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4}. The verifier, the figure script, and the Lean package use the MIT License (\path{LICENSE}). The formulas and proofs, the comparison table, and this paper use the Creative Commons Attribution 4.0 International License, CC-BY-4.0 (\path{LICENSE-DATA}). MSC 2020 classes: 05C15, 05C70, 68V15.
+
+\section*{Acknowledgments}
+
+Cloud-hosted AI systems (Gemini 4 Neon, OpenAI Codex/GPT-6.2, and Claude Opus 5.5) assisted with encoding, clean-room verification, and drafting. The author takes full responsibility for all claims.
+
+\section*{Version History}
+
+Version 1.0.0 (November 27, 2026, \doi{10.5281/zenodo.24596374}) contained the thirteen bounds, the eight refutations, and the Python verifier. Version 1.0.1 (\doi{10.5281/zenodo.24598975}) revised that release. Version 1.1.0 (November 30, 2026, \doi{10.5281/zenodo.24755035}) added the Lean package \citep{hamilton2026v110}. Version 1.2.0 (December 17, 2026) is a full revision of the paper with complete proofs, two figures, and the corrections in Table~\ref{tab:corrections}. No lower bound, radius, or density sum has changed.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}P{210pt}P{234pt}@{}}
+\toprule
+Statement in v1.1.0 & Correction in v1.2.0 \\
+\midrule
+\citet{gkt2015} is cited with pages 331 to 354 and a wrong DOI. & The pages are 321 to 344 and the DOI is \nolinkurl{10.26493/1855-3974.436.178}. \\
+\addlinespace
+\texttt{cake\_lpr} checks all proofs in 0.06 s (abstract) or 0.058 s (text). & The archive has no timing record for \texttt{cake\_lpr}. The recorded solver time is 0.111 s. \\
+\addlinespace
+Eight refutations establish the bounds. & Seven enter the bounds. The pair $(2,4)$ is valid but unused. \\
+\addlinespace
+The bound for $(2,3)$ on $\Tri$ is an independent proof. & It uses a closely related encoding of the same size as the companion release. \\
+\addlinespace
+The main table shows only the GKT intervals. & Table~\ref{tab:bounds} also shows the intervals of \citet{korze2018}. \\
+\addlinespace
+\citet{korze2019} is not cited. & It is cited, and the missing row-by-row comparison is stated. \\
+\addlinespace
+The paper does not describe the Lean package. & Section~\ref{sec:lean} states which bounds are complete in Lean. \\
+\addlinespace
+The verifier tests two rows for sharpness and compares the recorded proof size for the five formulas on $\Hex$ only. & The figure script tests all 13 rows and all eight proof sizes. \\
+\addlinespace
+\path{LICENSE-DATA} names circuit files and barcode libraries. & This repository contains neither. The license terms are unchanged. \\
+\bottomrule
+\end{tabular}
+\caption{The corrections concern citations, timing, and description. They do not affect any bound.}
+\label{tab:corrections}
+\end{table}
+
+{\small
+\setlength{\bibsep}{2pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}

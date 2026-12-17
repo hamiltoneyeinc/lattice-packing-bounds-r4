@@ -1,21 +1,33 @@
 {
   "title": "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices",
   "upload_type": "software",
-  "version": "1.1.0",
-  "publication_date": "2026-11-30",
-  "description": "Standalone Lean 4 (v4.33.1, zero Mathlib, zero sorry, zero native_decide, standard axioms only; 76 audited theorems) kernel proofs of nine unconditional global lattice-packing lower bounds (H(3,2)>=16, H(3,3)>=10, H(4,3)>=21, H(4,4)>=16, H(4,5)>=14, H(4,6)>=13, H(5,3)>=41, H(5,4)>=26, and T(2,3)>=15 via kernel-checked RUP replays and finite coordinate-box counting), exact CNF geometry soundness for all 8 archived instances, and exact integer capacity inequalities for all 13 table rows (with H(4,2), T(2,2), T(3,5), T(3,6) retaining geometric-capacity premises and verified unconditionally via cake_lpr + verify_r4_all.py). Code/Lean: MIT; proofs, CSV data, and manuscript: CC-BY-4.0.",
+  "version": "1.2.0",
+  "publication_date": "2026-12-17",
+  "description": "In a (d,n)-packing coloring of a graph, two vertices of color i lie at distance greater than d + floor((i-1)/n). The least possible number of colors is the (d,n)-packing chromatic number. This paper raises eleven lower bounds for this number on the infinite hexagonal lattice H and the infinite triangular lattice T, compared with the tables of Gastineau, Kheddouci, and Togni (2015) and of Korže and Vesel (2018). The largest gains are chi_rho^(4,2)(H) >= 70, previously 61, and chi_rho^(2,2)(T) >= 133, previously 127. The other nine bounds improve by one color. Earlier bounds add the best possible density of each color class. Here, eight small SAT refutations show that certain classes must leave gaps, alone on H or in pairs on T. The formally verified checker cake_lpr accepts all eight LRAT proofs. A double count then collects the gaps of all classes inside one common ball, so every bound already holds on an explicit finite ball. A Lean 4 package proves seven of the eleven bounds without further premises. The other four, including 70 and 133, combine cake_lpr with a written counting argument and exact rational arithmetic. No upper bound is improved.\n\nRelease v1.2.0 notes: Upgrades paper/main.pdf to Rule 18 house style (11 pages, PDF SHA-256 e8f2598ebba7ea65f5694e90d949c57f8750cd50a60b5e35f2180c85a6211045), adds two pure Liberation Sans vector figures (paper/make_figures.py), documents all 76 audited Lean 4 theorems, and records all forensic corrections in Table 6 while preserving all v1.1.0 proofs, CSV data, Lean files, and verifier byte-for-byte. Dual-licensed release: code, verifier, and Lean 4 package under MIT (LICENSE); formulas, proofs, CSV data, and manuscript under CC-BY-4.0 (LICENSE-DATA).",
   "creators": [
     {
       "name": "Hamilton, Christopher",
-      "affiliation": "Independent Researcher"
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-5367-8615"
     }
   ],
   "license": "mit",
+  "notes": "Dual-licensed release: code, verifier, and Lean 4 package under MIT (LICENSE); formulas, binary LRAT proofs, comparison CSV, and manuscript under CC-BY-4.0 (LICENSE-DATA). Concept DOI: 10.5281/zenodo.24596373.",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4/tree/v1.1.0",
+      "identifier": "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4/tree/v1.2.0",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.26493/1855-3974.436.178",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.dam.2017.11.036",
+      "relation": "references",
+      "scheme": "doi"
     }
   ],
   "keywords": [
@@ -23,6 +35,7 @@
     "hexagonal lattice",
     "triangular lattice",
     "cake_lpr",
-    "LRAT proofs"
+    "LRAT proofs",
+    "Lean 4"
   ]
 }

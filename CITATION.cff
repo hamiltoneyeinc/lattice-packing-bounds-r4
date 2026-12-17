@@ -1,24 +1,27 @@
 cff-version: 1.2.0
 type: software
-message: "If you use these machine-checked LRAT certificates or common-ball verifier, please cite this release."
+message: "Mixed-license release: code, verifier, and Lean 4 package are MIT; formulas, binary LRAT proofs, comparison CSV, and manuscript are CC-BY-4.0. Please cite this release and its Zenodo DOI."
 title: "Machine-Checked Common-Ball Lower Bounds for (d,n)-Packing Colorings of the Hexagonal and Triangular Lattices"
 authors:
   - family-names: Hamilton
     given-names: Christopher
+    orcid: "https://orcid.org/0009-0007-5367-8615"
     email: christopherhamiltonresearch@gmail.com
     affiliation: "Independent Researcher"
-date-released: 2026-11-30
-version: "1.1.0"
-doi: "10.5281/zenodo.24596373"
+date-released: 2026-12-17
+version: "1.2.0"
+doi: "10.5281/zenodo.25334762"
 repository-code: "https://github.com/hamiltoneyeinc/lattice-packing-bounds-r4"
-url: "https://doi.org/10.5281/zenodo.24596373"
-license: MIT
-license-url: "https://opensource.org/licenses/MIT"
-abstract: "Eight cake_lpr-verified binary LRAT refutations and exact rational single-common-ball verifier certifying 11 improved (d,n)-packing chromatic lower bounds on the hexagonal and triangular lattices plus an independent T(2,3)>=15 re-proof."
+url: "https://doi.org/10.5281/zenodo.25334762"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "In a (d,n)-packing coloring of a graph, two vertices of color i lie at distance greater than d + floor((i-1)/n). The least possible number of colors is the (d,n)-packing chromatic number. This paper raises eleven lower bounds for this number on the infinite hexagonal lattice H and the infinite triangular lattice T, compared with the tables of Gastineau, Kheddouci, and Togni (2015) and of Korže and Vesel (2018). The largest gains are chi_rho^(4,2)(H) >= 70, previously 61, and chi_rho^(2,2)(T) >= 133, previously 127. The other nine bounds improve by one color. Earlier bounds add the best possible density of each color class. Here, eight small SAT refutations show that certain classes must leave gaps, alone on H or in pairs on T. The formally verified checker cake_lpr accepts all eight LRAT proofs. A double count then collects the gaps of all classes inside one common ball, so every bound already holds on an explicit finite ball. A Lean 4 package proves seven of the eleven bounds without further premises. The other four, including 70 and 133, combine cake_lpr with a written counting argument and exact rational arithmetic. No upper bound is improved."
 keywords:
   - packing chromatic number
   - hexagonal lattice
   - triangular lattice
   - LRAT
   - cake_lpr
+  - Lean 4
   - SAT solving
